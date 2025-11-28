@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Student Notes App</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        display: flex;
+        height: 100vh;
+        background: #f5f5f5;
+    }
+
+    
+    #notebooks {
+        width: 220px;
+        background: #2d2d2d;
+        color: white;
+        padding: 15px;
+        box-sizing: border-box;
+    }
+
+    #notebooks h2 {
+        margin-top: 0;
+    }
+
+    #notebooks button {
+        width: 100%;
+        padding: 8px;
+        margin-top: 10px;
+        border: none;
+        background: #4a90e2;
+        color: white;
+        cursor: pointer;
+    }
+
+    .notebook-item {
+        padding: 8px;
+        margin: 5px 0;
+        background: #3c3c3c;
+        cursor: pointer;
+        border-radius: 4px;
+    }
+    .notebook-item:hover { background: #555; }
+
+    /* Notes List */
+    #notes-list {
+        width: 250px;
+        background: #ffffff;
+        padding: 15px;
+        border-right: 1px solid #ccc;
+        box-sizing: border-box;
+    }
+
+    .note-item {
+        padding: 8px;
+        margin-bottom: 10px;
+        border: 1px solid #ddd;
+        cursor: pointer;
+        border-radius: 4px;
+    }
+    .note-item:hover { background: #eee; }
+
+    /* Editor */
+    #editor {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        padding: 20px;
+    }
+
+    #note-title {
+        font-size: 20px;
+        padding: 10px;
+        margin-bottom: 10px;
+    }
+
+    #note-content {
+        flex-grow: 1;
+        font-size: 16px;
+        padding: 10px;
+    }
+</style>
+</head>
+<body>
+
+<!-- Notebooks Sidebar -->
+<div id="notebooks">
+    <h2>Notebooks</h2>
+    <div id="notebook-list"></div>
+    <button onclick="createNotebook()">+ Add Notebook</button>
+</div>
+
+<!-- Notes List -->
+<div id="notes-list">
+    <h2>Notes</h2>
+    <div id="note-list"></div>
+    <button onclick="createNote()">+ Add Note</button>
+</div>
+
+<!-- Editor -->
+<div id="editor">
+    <input id="note-title" placeholder="Note Title" oninput="saveNote()" />
+    <textarea id="note-content" placeholder="Write your note..." oninput="saveNote()"></textarea>
+</div>
+
+<script>
+// --- Data Storage ---
+let notebooks = JSON.parse(localStorage.getItem("notebooks") || "[]");
+let currentNotebook = null;
+let currentNote = null;
+
+// --- Render Notebooks ---
+function renderNotebooks() {
+    let area = document.getElementById("notebook-list");
+    area.innerHTML = "";
+    notebooks.forEach((nb, i) => {
+        let div = document.createElement("div");
+        div.className = "notebook-item";
+        div.textContent = nb.name;
+        div.onclick = () => selectNotebook(i);
+        area.appendChild(div);
+    });
+}
+
+// --- Create Notebook ---
+function createNotebook() {
+    let name = prompt("Notebook name:");
+    if (!name) return;
+
+    notebooks.push({ name, notes: [] });
+    saveData();
+    renderNotebooks();
+}
+
+// --- Select Notebook ---
+function selectNotebook(index) {
+    currentNotebook = index;
+    renderNotes();
+}
+
+// --- Render Notes ---
+function renderNotes() {
+    let area = document.getElementById("note-list");
+    area.innerHTML = "";
+
+    if (currentNotebook === null) return;
+
+    notebooks[currentNotebook].notes.forEach((note, i) => {
+        let div = document.createElement("div");
+        div.className = "note-item";
+        div.textContent = note.title || "Untitled Note";
+        div.onclick = () => selectNote(i);
+        area.appendChild(div);
+    });
+}
+
+// --- Create Note ---
+function createNote() {
+    if (currentNotebook === null) return alert("Select a notebook first!");
+
+    notebooks[currentNotebook].notes.push({ title: "", content: "" });
+    saveData();
+    renderNotes();
+}
+
+// --- Select Note ---
+function selectNote(index) {
+    currentNote = index;
+    let note = notebooks[currentNotebook].notes[index];
+
+    document.getElementById("note-title").value = note.title;
+    document.getElementById("note-content").value = note.content;
+}
+
+// --- Save Note ---
+function saveNote() {
+    if (currentNotebook === null || currentNote === null) return;
+
+    let note = notebooks[currentNotebook].notes[currentNote];
+    note.title = document.getElementById("note-title").value;
+    note.content = document.getElementById("note-content").value;
+
+    saveData();
+    renderNotes();
+}
+
+// --- Save Everything to localStorage ---
+function saveData() {
+    localStorage.setItem("notebooks", JSON.stringify(notebooks));
+}
+
+// --- Initial Load ---
+renderNotebooks();
+</script>
+
+</body>
+</html>
